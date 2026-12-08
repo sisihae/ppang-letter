@@ -106,7 +106,10 @@ function decode(value) {
 }
 
 function linkFor(letter) {
-  const url = new URL(location.pathname, location.origin);
+  const previewEndpoint = document.querySelector('meta[name="letter-share-endpoint"]')?.content;
+  const url = previewEndpoint ? new URL(previewEndpoint) : new URL(location.pathname, location.origin);
+  if (previewEndpoint && letter.from) url.searchParams.set('from', letter.from);
+  if (previewEndpoint && letter.to) url.searchParams.set('to', letter.to);
   url.hash = 'letter=' + encode(letter);
   return url.href;
 }
