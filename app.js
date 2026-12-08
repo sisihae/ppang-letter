@@ -256,22 +256,18 @@ function share() {
     ${postcard(sharing, { hero: true, cut: true })}
     <div class="actions">
       <button class="action" data-go="copy">공유 링크 복사</button>
-      <button class="text-button" data-go="copy-message">메시지와 링크 복사</button>
       <button class="text-button" data-go="preview">받는 화면 미리 보기</button>
       <button class="text-button" data-go="write">편지 수정하기</button>
     </div>
     <p class="status" role="status" id="status"></p>
-    <textarea class="share-url" rows="1" wrap="off" aria-label="공유 링크" readonly hidden></textarea>
+    <textarea class="share-url" rows="3" wrap="off" aria-label="공유 메시지" readonly hidden></textarea>
   </section>`);
 }
 
-async function copy(withMessage = false) {
+async function copy() {
   const field = app.querySelector('.share-url');
   const status = app.querySelector('#status');
-  const link = linkFor(sharing);
-  field.rows = withMessage ? 3 : 1;
-  field.setAttribute('aria-label', withMessage ? '공유 메시지' : '공유 링크');
-  field.value = withMessage ? shareMessage(sharing) + '\n' + link : link;
+  field.value = shareMessage(sharing) + '\n' + linkFor(sharing);
   try {
     if (!navigator.clipboard) throw new Error('clipboard');
     await navigator.clipboard.writeText(field.value);
@@ -282,14 +278,14 @@ async function copy(withMessage = false) {
     field.hidden = false;
     field.focus();
     field.select();
-    status.textContent = withMessage ? '아래 메시지를 길게 눌러 복사해 주세요.' : '아래 링크를 길게 눌러 복사해 주세요.';
+    status.textContent = '아래 메시지를 길게 눌러 복사해 주세요.';
     return;
   }
   if (!status.isConnected) return;
   clearTimeout(copyToastTimer);
   field.hidden = true;
   status.classList.add('toast');
-  status.textContent = withMessage ? '메시지 복사 완료' : '링크 복사 완료';
+  status.textContent = '링크 복사 완료';
   copyToastTimer = setTimeout(() => {
     status.textContent = '';
     status.classList.remove('toast');
@@ -411,7 +407,6 @@ app.addEventListener('click', event => {
     case 'demo': receive(sample, 'demo'); break;
     case 'preview': receive(sharing, 'preview'); break;
     case 'copy': copy(); break;
-    case 'copy-message': copy(true); break;
   }
 });
 
