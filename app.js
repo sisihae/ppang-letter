@@ -69,7 +69,7 @@ function wrapColor(letter) {
 }
 
 function dessertImage(flavor, cut = false) {
-  return `./assets/${flavor.asset}${cut ? '-cut' : ''}.webp?art=ink-outline`;
+  return `./assets/${flavor.asset}${cut ? '-cut' : ''}.webp?art=smooth-ink`;
 }
 
 function encode(letter) {
