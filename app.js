@@ -146,16 +146,18 @@ function parcel() {
 
 function postcard(letter, { cut = false, folded = false, guide = false, opening = false } = {}) {
   const flavor = selectedFlavor(letter);
+  const canUnfold = folded === 'openable';
   const seal = '<span aria-hidden="true">♥</span>';
-  return `<span class="postcard ${folded === 'openable' ? 'cut-open' : ''} ${opening ? 'parcel-opening' : ''}"
+  return `<span class="postcard ${canUnfold ? 'cut-open' : ''} ${opening ? 'parcel-opening' : ''}"
     data-wrap="${wrapColor(letter)}" data-pattern="${letter.pattern ?? 'plain'}">
     <img class="dessert" src="${dessertImage(flavor, cut)}"
       alt="${cut ? '잘라놓은 ' : ''}${flavor.name}" draggable="false">
     ${cut ? '' : scatterToppings(letter)}
     ${guide ? '<span class="cut-guide" aria-hidden="true"></span>' : ''}
     ${folded === 'preview' ? `<span class="folded" role="img" aria-label="접힌 편지">${seal}</span>` : ''}
-    ${folded === 'openable' ? `<button type="button" class="folded" aria-label="접힌 편지 꺼내기">${seal}</button>` : ''}
-    ${opening ? `<span class="dessert-tag">${flavor.fullName ?? flavor.name}</span>${parcel()}` : ''}
+    ${canUnfold ? `<button type="button" class="folded" aria-label="접힌 편지 꺼내기">${seal}</button>` : ''}
+    ${opening || canUnfold ? `<span class="dessert-tag">${flavor.fullName ?? flavor.name}</span>` : ''}
+    ${opening ? parcel() : ''}
   </span>`;
 }
 
