@@ -38,6 +38,12 @@ const wrapColors = {
   lemon: '크림 옐로',
   lilac: '펄 라일락',
 };
+const wrapPatterns = {
+  plain: '패턴 없음',
+  dots: '도트',
+  stripes: '스트라이프',
+  gingham: '깅엄 체크',
+};
 const legacyToppingCounts = { plain: 0, heart: 3, stars: 5, sugar: 8 };
 const toppingPositions = {
   cookie: [[34, 37], [62, 29], [63, 56], [43, 57], [50, 42], [27, 51], [73, 42], [43, 27]],
@@ -89,10 +95,11 @@ function decode(value) {
     }
     if (!letter.body.trim()) return null;
 
-    const { dessert, flavor, to, from, body, wrap, topping } = letter;
+    const { dessert, flavor, to, from, body, wrap, pattern, topping } = letter;
     if (Object.hasOwn(desserts[dessert].flavors, flavor)
-      && (!Object.hasOwn(letter, 'wrap') || Object.hasOwn(wrapColors, wrap))) {
-      return { dessert, flavor, to, from, body, wrap };
+      && (!Object.hasOwn(letter, 'wrap') || Object.hasOwn(wrapColors, wrap))
+      && (!Object.hasOwn(letter, 'pattern') || (typeof pattern === 'string' && Object.hasOwn(wrapPatterns, pattern)))) {
+      return { dessert, flavor, to, from, body, wrap, pattern };
     }
     // Older shared links carry a wrapping and topping choice in place of a flavor.
     if (!Object.hasOwn(letter, 'flavor') && Object.hasOwn(toppingPositions, dessert)
@@ -137,15 +144,18 @@ function parcel() {
   </span>`;
 }
 
-function postcard(letter, { hero = false, cut = false, folded = false, guide = false, opening = false } = {}) {
+function postcard(letter, { cut = false, folded = false, guide = false, opening = false } = {}) {
   const flavor = selectedFlavor(letter);
-  return `<span class="postcard ${hero ? 'hero-card' : ''} ${folded ? 'cut-open' : ''} ${opening ? 'parcel-opening' : ''}" data-wrap="${wrapColor(letter)}">
+  const seal = '<span aria-hidden="true">♥</span>';
+  return `<span class="postcard ${folded === 'openable' ? 'cut-open' : ''} ${opening ? 'parcel-opening' : ''}"
+    data-wrap="${wrapColor(letter)}" data-pattern="${letter.pattern ?? 'plain'}">
     <img class="dessert" src="${dessertImage(flavor, cut)}"
       alt="${cut ? '잘라놓은 ' : ''}${flavor.name}" draggable="false">
     ${cut ? '' : scatterToppings(letter)}
     ${guide ? '<span class="cut-guide" aria-hidden="true"></span>' : ''}
-    ${folded ? '<button class="folded" data-go="unfold" aria-label="접힌 편지 꺼내기"><span aria-hidden="true">♥</span></button>' : ''}
-    ${opening ? parcel() : ''}
+    ${folded === 'preview' ? `<span class="folded" role="img" aria-label="접힌 편지">${seal}</span>` : ''}
+    ${folded === 'openable' ? `<button type="button" class="folded" aria-label="접힌 편지 꺼내기">${seal}</button>` : ''}
+    ${opening ? `<span class="dessert-tag">${flavor.fullName ?? flavor.name}</span>${parcel()}` : ''}
   </span>`;
 }
 
@@ -166,7 +176,7 @@ function home() {
   show(`<section class="home">
     <h1>세상에서 제일<br><em>달콤한 편지</em></h1>
     <p class="lede">좋아하는 디저트 안에 마음을 숨겨 보내요.</p>
-    ${postcard(sample, { hero: true, cut: true })}
+    ${postcard(sample, { cut: true, folded: 'preview' })}
     <div class="actions"><button class="action" data-go="choose">내 빵편지 만들기</button>
     <button class="text-button" data-go="demo">샘플 편지 열어보기</button></div>
   </section>`);
@@ -206,11 +216,19 @@ function chooseFlavor() {
       data-wrap="${key}" aria-pressed="${wrapColor(draft) === key}">
       <span class="wrap-dot" aria-hidden="true"></span>${label}
     </button>`).join('');
+  const patterns = Object.entries(wrapPatterns).map(([key, label]) => `
+    <button class="wrap-choice" type="button" data-pick="pattern" data-value="${key}"
+      data-pattern="${key}" aria-pressed="${(draft.pattern ?? 'plain') === key}">
+      <span class="pattern-swatch" aria-hidden="true"></span>${label}
+    </button>`).join('');
   show(`<section>${steps(2, '맛과 포장지 고르기')}<h2>${dessert.name}, 어떤 맛으로?</h2>
     <div id="dessert-preview">${postcard(draft, { cut: true })}</div>
     <div class="flavor-choices" role="group" aria-label="맛 선택">${choices}</div>
     <fieldset class="wrap-choices"><legend>포장지 색</legend>
       <div>${colors}</div>
+    </fieldset>
+    <fieldset class="wrap-choices"><legend>포장지 패턴</legend>
+      <div>${patterns}</div>
     </fieldset>
     ${stepNav('choose', 'write')}
   </section>`);
@@ -254,7 +272,7 @@ function write() {
 function share() {
   show(`<section><h2>빵편지가 완성됐어요!</h2>
     <p class="lede">친구가 링크를 열면 디저트 속 편지를 꺼낼 수 있어요.</p>
-    ${postcard(sharing, { hero: true, cut: true })}
+    ${postcard(sharing, { cut: true, folded: 'preview' })}
     <div class="actions">
       <button class="action" data-go="copy">공유 링크 복사</button>
       <button class="text-button" data-go="preview">받는 화면 미리 보기</button>
@@ -303,7 +321,7 @@ function receive(letter, mode, stage = 'packaged') {
       <h2>빵편지가 도착했어요!</h2>
       <p class="lede" id="receive-note"></p>
       <button type="button" class="parcel-button" aria-label="포장지 펼치기">
-        <span class="postcard parcel-scene" data-wrap="${wrapColor(letter)}">${parcel()}</span>
+        <span class="postcard parcel-scene" data-wrap="${wrapColor(letter)}" data-pattern="${letter.pattern ?? 'plain'}">${parcel()}</span>
       </button>
       ${back ? `<div class="actions">${back}</div>` : ''}
     </section>`);
@@ -330,7 +348,7 @@ function receive(letter, mode, stage = 'packaged') {
   const subjectParticle = (name.charCodeAt(name.length - 1) - 0xac00) % 28 ? '이' : '가';
   const title = revealed ? name + subjectParticle + ' 나왔어요!' : '안에 편지가 들어 있어요';
   const board = postcard(letter, {
-    cut: !revealed, folded: !revealed, guide: revealed, opening: revealed,
+    cut: !revealed, folded: revealed ? false : 'openable', guide: revealed, opening: revealed,
   });
   const cut = desserts[letter.dessert].cut;
   const control = revealed
