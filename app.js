@@ -268,7 +268,7 @@ function share() {
 async function copy() {
   const field = app.querySelector('.share-url');
   const status = app.querySelector('#status');
-  field.value = shareMessage(sharing) + '\n' + linkFor(sharing);
+  field.value = `[빵편지🍰] ${shareMessage(sharing)}\n\n${linkFor(sharing)}`;
   try {
     if (!navigator.clipboard) throw new Error('clipboard');
     await navigator.clipboard.writeText(field.value);
