@@ -107,6 +107,7 @@ function decode(value) {
 
 function linkFor(letter) {
   const url = new URL(location.pathname, location.origin);
+  url.searchParams.set('v', '2');
   url.hash = 'letter=' + encode(letter);
   return url.href;
 }
