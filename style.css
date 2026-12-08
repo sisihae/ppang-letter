@@ -152,7 +152,7 @@ h2 { font-size: clamp(1.85rem, 8vw, 2.42rem); line-height: 1.2; }
 .step-nav button span { font-size: 1.12em; flex-shrink: 0; }
 .status { font-size: .85rem; line-height: 1.6; color: var(--muted); }
 .status:not(:empty) { margin-top: 12px; color: var(--berry); }
-.share-url { margin-top: 12px; font-size: .85rem; }
+.share-url { margin-top: 12px; font-size: .85rem; resize: vertical; }
 .status.toast {
   position: fixed; z-index: 6; inset: auto 0 calc(22px + env(safe-area-inset-bottom));
   width: max-content; max-width: calc(100% - 32px); margin: 0 auto; padding: 10px 18px;

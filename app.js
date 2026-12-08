@@ -106,12 +106,16 @@ function decode(value) {
 }
 
 function linkFor(letter) {
-  const previewEndpoint = document.querySelector('meta[name="letter-share-endpoint"]')?.content;
-  const url = previewEndpoint ? new URL(previewEndpoint) : new URL(location.pathname, location.origin);
-  if (previewEndpoint && letter.from) url.searchParams.set('from', letter.from);
-  if (previewEndpoint && letter.to) url.searchParams.set('to', letter.to);
+  const url = new URL(location.pathname, location.origin);
   url.hash = 'letter=' + encode(letter);
   return url.href;
+}
+
+function shareMessage({ from, to }) {
+  if (from && to) return `${from}님이 ${to}님에게 편지를 보냈어요!`;
+  if (from) return `${from}님이 편지를 보냈어요!`;
+  if (to) return `${to}님에게 빵편지가 도착했어요!`;
+  return '빵편지가 도착했어요!';
 }
 
 function scatterToppings(letter) {
@@ -252,18 +256,22 @@ function share() {
     ${postcard(sharing, { hero: true, cut: true })}
     <div class="actions">
       <button class="action" data-go="copy">공유 링크 복사</button>
+      <button class="text-button" data-go="copy-message">메시지와 링크 복사</button>
       <button class="text-button" data-go="preview">받는 화면 미리 보기</button>
       <button class="text-button" data-go="write">편지 수정하기</button>
     </div>
     <p class="status" role="status" id="status"></p>
-    <input class="share-url" aria-label="공유 링크" readonly hidden>
+    <textarea class="share-url" rows="1" wrap="off" aria-label="공유 링크" readonly hidden></textarea>
   </section>`);
 }
 
-async function copy() {
+async function copy(withMessage = false) {
   const field = app.querySelector('.share-url');
   const status = app.querySelector('#status');
-  field.value = linkFor(sharing);
+  const link = linkFor(sharing);
+  field.rows = withMessage ? 3 : 1;
+  field.setAttribute('aria-label', withMessage ? '공유 메시지' : '공유 링크');
+  field.value = withMessage ? shareMessage(sharing) + '\n' + link : link;
   try {
     if (!navigator.clipboard) throw new Error('clipboard');
     await navigator.clipboard.writeText(field.value);
@@ -274,14 +282,14 @@ async function copy() {
     field.hidden = false;
     field.focus();
     field.select();
-    status.textContent = '아래 링크를 길게 눌러 복사해 주세요.';
+    status.textContent = withMessage ? '아래 메시지를 길게 눌러 복사해 주세요.' : '아래 링크를 길게 눌러 복사해 주세요.';
     return;
   }
   if (!status.isConnected) return;
   clearTimeout(copyToastTimer);
   field.hidden = true;
   status.classList.add('toast');
-  status.textContent = '링크 복사 완료';
+  status.textContent = withMessage ? '메시지 복사 완료' : '링크 복사 완료';
   copyToastTimer = setTimeout(() => {
     status.textContent = '';
     status.classList.remove('toast');
@@ -403,6 +411,7 @@ app.addEventListener('click', event => {
     case 'demo': receive(sample, 'demo'); break;
     case 'preview': receive(sharing, 'preview'); break;
     case 'copy': copy(); break;
+    case 'copy-message': copy(true); break;
   }
 });
 
