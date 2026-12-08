@@ -66,15 +66,15 @@ h2 { font-size: clamp(1.85rem, 8vw, 2.42rem); line-height: 1.2; }
 [data-wrap="lemon"] { --wrap: #eddbad; --wrap-light: #fbf0d6; }
 [data-wrap="lilac"] { --wrap: #d4c9e6; --wrap-light: #f2eafb; }
 [data-pattern="dots"] {
-  --pattern-image: radial-gradient(circle, #fff9 0 2px, transparent 2.5px);
-  --pattern-size: 15px 15px;
+  --pattern-layers:
+    radial-gradient(circle at 25% 25%, #fff9 0 2px, transparent 2.5px) center / 21px 22px,
+    radial-gradient(circle at 75% 75%, #fff9 0 2px, transparent 2.5px) center / 21px 22px;
 }
 [data-pattern="stripes"] {
-  --pattern-image: repeating-linear-gradient(135deg, #fff7 0 2px, transparent 2px 11px);
+  --pattern-layers: repeating-linear-gradient(135deg, #fff7 0 2px, transparent 2px 11px) center, none;
 }
 [data-pattern="gingham"] {
-  --pattern-image: conic-gradient(#fff1 0 25%, #fff5 25% 50%, #fff9 50% 75%, #fff5 75%);
-  --pattern-size: 18px 18px;
+  --pattern-layers: conic-gradient(#fff1 0 25%, #fff5 25% 50%, #fff9 50% 75%, #fff5 75%) center / 18px 18px, none;
 }
 .postcard {
   position: relative; display: block; isolation: isolate; overflow: hidden;
@@ -85,11 +85,11 @@ h2 { font-size: clamp(1.85rem, 8vw, 2.42rem); line-height: 1.2; }
   content: ""; position: absolute; inset: 1px; pointer-events: none;
   clip-path: polygon(1% 3%, 18% 1.8%, 34% 2.5%, 55% 1%, 78% 2%, 98% 0, 99% 23%, 98.5% 49%,
     100% 78%, 98.5% 97%, 80% 98%, 66% 97.4%, 44% 99%, 23% 98.3%, 1.6% 100%, 2.2% 72%, 0 39%);
-  background: var(--pattern-image, none) center / var(--pattern-size, auto),
+  background: var(--pattern-layers, none, none),
     linear-gradient(122deg, var(--wrap) 3%, var(--wrap-light) 42%, var(--wrap) 95%),
     linear-gradient(#fff4, #fff4),
     url('./assets/paper-texture.webp') center / cover;
-  background-blend-mode: normal, multiply, normal, normal;
+  background-blend-mode: normal, normal, multiply, normal, normal;
 }
 .dessert, .toppings {
   position: absolute; left: 50%; top: 49%; width: min(64%, 225px); aspect-ratio: 1;
@@ -140,7 +140,8 @@ h2 { font-size: clamp(1.85rem, 8vw, 2.42rem); line-height: 1.2; }
 .wrap-dot { width: 15px; height: 15px; border: 1px solid #41232933; border-radius: 50%; background: var(--wrap); flex: none; }
 .pattern-swatch {
   width: 21px; height: 21px; border: 1px solid #41232933; border-radius: 3px; flex: none;
-  background: var(--pattern-image, none) center / var(--pattern-size, auto) #e3bdca;
+  background: var(--pattern-layers, none, none);
+  background-color: #e3bdca;
 }
 .form { display: grid; gap: 13px; text-align: left; margin-top: 22px; }
 .form label { display: grid; gap: 6px; font-weight: 700; font-size: .9rem; }
@@ -193,9 +194,8 @@ h2 { font-size: clamp(1.85rem, 8vw, 2.42rem); line-height: 1.2; }
 }
 .parcel-panel, .parcel-top {
   position: absolute; inset: 0;
-  background-image: var(--pattern-image, none), var(--paper-folds), url('./assets/paper-texture.webp');
-  background-position: center; background-size: var(--pattern-size, auto), auto, auto, 390px;
-  background-blend-mode: normal, multiply, multiply, normal;
+  background: var(--pattern-layers, none, none), var(--paper-folds), url('./assets/paper-texture.webp') center / 390px;
+  background-blend-mode: normal, normal, multiply, multiply, normal;
 }
 .parcel-left {
   --paper-folds: linear-gradient(132deg, #fff5, transparent 57%, #44313f32), linear-gradient(var(--wrap), var(--wrap));
@@ -214,8 +214,7 @@ h2 { font-size: clamp(1.85rem, 8vw, 2.42rem); line-height: 1.2; }
     linear-gradient(150deg, var(--wrap-light), var(--wrap));
   clip-path: polygon(6% 34%, 10% 21%, 22% 12%, 41% 7%, 68% 6%, 86% 11%, 95% 22%, 99% 46%, 83% 46%, 54% 54%, 23% 49%, 0 57%);
   transform-origin: 50% 15%;
-  background-size: var(--pattern-size, auto), auto, auto, auto, 390px;
-  background-blend-mode: normal, multiply, multiply, multiply, normal;
+  background-blend-mode: normal, normal, multiply, multiply, multiply, normal;
 }
 .parcel-twine { position: absolute; inset: 0; filter: drop-shadow(0 1px 1px #36251c8f); }
 .parcel-twine::before, .parcel-twine::after {
