@@ -76,6 +76,12 @@ h2 { font-size: clamp(1.85rem, 8vw, 2.42rem); line-height: 1.2; }
 [data-pattern="gingham"] {
   --pattern-layers: conic-gradient(#fff1 0 25%, #fff5 25% 50%, #fff9 50% 75%, #fff5 75%) center / 18px 18px, none;
 }
+[data-pattern="heart"] {
+  --pattern-layers: url('./assets/wrap-heart.png') center / 24px 24px, none;
+}
+[data-pattern="star"] {
+  --pattern-layers: url('./assets/wrap-star.png') center / 24px 24px, none;
+}
 .postcard {
   position: relative; display: block; isolation: isolate; overflow: hidden;
   width: 100%; height: 266px; margin: 23px auto 0;

@@ -43,6 +43,8 @@ const wrapPatterns = {
   dots: '도트',
   stripes: '스트라이프',
   gingham: '깅엄 체크',
+  heart: '하트',
+  star: '별',
 };
 const legacyToppingCounts = { plain: 0, heart: 3, stars: 5, sugar: 8 };
 const toppingPositions = {
@@ -142,6 +144,11 @@ function parcel() {
     <span class="parcel-top"></span>
     <span class="parcel-twine"><img class="parcel-bow" src="./assets/parcel-bow.webp" alt="" draggable="false"></span>
   </span>`;
+}
+
+function parcelScene(letter) {
+  return `<span class="postcard parcel-scene" data-wrap="${wrapColor(letter)}" data-pattern="${letter.pattern ?? 'plain'}"
+    role="img" aria-label="포장된 빵편지 꾸러미">${parcel()}</span>`;
 }
 
 function postcard(letter, { cut = false, folded = false, guide = false, opening = false } = {}) {
@@ -274,7 +281,7 @@ function write() {
 function share() {
   show(`<section><h2>빵편지가 완성됐어요!</h2>
     <p class="lede">친구가 링크를 열면 디저트 속 편지를 꺼낼 수 있어요.</p>
-    ${postcard(sharing, { cut: true, folded: 'preview' })}
+    ${parcelScene(sharing)}
     <div class="actions">
       <button class="action" data-go="copy">공유 링크 복사</button>
       <button class="text-button" data-go="preview">받는 화면 미리 보기</button>
@@ -323,7 +330,7 @@ function receive(letter, mode, stage = 'packaged') {
       <h2>빵편지가 도착했어요!</h2>
       <p class="lede" id="receive-note"></p>
       <button type="button" class="parcel-button" aria-label="포장지 펼치기">
-        <span class="postcard parcel-scene" data-wrap="${wrapColor(letter)}" data-pattern="${letter.pattern ?? 'plain'}">${parcel()}</span>
+        ${parcelScene(letter)}
       </button>
       ${back ? `<div class="actions">${back}</div>` : ''}
     </section>`);
